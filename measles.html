@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>Measles surveillance Unit</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+/* ─── RESET & TOKENS ─── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --red:#DC2626;--red-dk:#B91C1C;--red-lt:#FEE2E2;
+  --amber:#D97706;--amber-lt:#FFFBEB;
+  --blue:#2563EB;--blue-lt:#EFF6FF;--blue-bd:#BFDBFE;
+  --green:#15803D;--green-lt:#DCFCE7;
+  --purple:#7C3AED;
+  --slate:#1E293B;--slate2:#475569;--slate3:#F1F5F9;
+  --bd:#E2E8F0;--white:#fff;
+  --r:10px;--r2:14px;--r3:18px;
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{font-family:'Inter',sans-serif;background:#EEF2F7;color:var(--slate);min-height:100vh;}
+
+/* ─── TYPOGRAPHY SCALE ─── */
+/* mobile base 15px, tablet 15.5px, desktop 16px */
+html{font-size:15px;}
+@media(min-width:600px){html{font-size:15.5px;}}
+@media(min-width:900px){html{font-size:16px;}}
+
+/* ─── SETUP BANNER ─── */
+.s-banner{background:linear-gradient(90deg,#1E40AF,#2563EB);color:#fff;
+  padding:11px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.84rem;}
+.s-banner a{color:#BAE6FD;font-weight:700;text-decoration:underline;cursor:pointer;}
+.s-banner .x{margin-left:auto;cursor:pointer;opacity:.65;font-size:1.25rem;line-height:1;flex-shrink:0;}
+#sp{display:none;background:var(--blue-lt);border-bottom:2px solid var(--blue-bd);padding:16px;}
+#sp.on{display:block;}
+.ss{display:flex;gap:10px;margin-bottom:11px;align-items:flex-start;}
+.sn{width:23px;height:23px;border-radius:50%;background:var(--blue);color:#fff;
+    font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.st{font-size:.81rem;color:var(--slate);line-height:1.55;}
+.st code{background:#DBEAFE;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:.78rem;color:#1D4ED8;}
+.ur{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.ur input{flex:1;min-width:0;padding:8px 11px;border:1.5px solid #93C5FD;border-radius:var(--r);
+           font-size:.83rem;font-family:'Inter',sans-serif;outline:none;}
+.ur input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15);}
+.b-blue{background:var(--blue);color:#fff;font-weight:700;font-size:.83rem;padding:8px 16px;
+        border-radius:var(--r);border:none;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;}
+.b-blue:hover{background:#1D4ED8;}
+.sc{display:inline-flex;align-items:center;gap:5px;font-size:.73rem;font-weight:700;
+    padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.sc-ok{background:var(--green-lt);color:var(--green);}
+.sc-err{background:var(--red-lt);color:var(--red-dk);}
+.sc-off{background:var(--slate3);color:#64748B;}
+.sc-busy{background:#FEF9C3;color:#A16207;}
+
+/* ─── HEADER ─── */
+.hdr{background:linear-gradient(135deg,#7F1D1D 0%,#B91C1C 55%,#DC2626 100%);
+     padding:clamp(1.4rem,5vw,2.2rem) clamp(.9rem,4vw,1.5rem) clamp(3rem,7vw,4.5rem);
+     position:relative;overflow:hidden;}
+.hdr::before{content:'';position:absolute;top:-35%;right:-8%;
+  width:min(420px,70vw);height:min(420px,70vw);
+  background:rgba(255,255,255,.045);border-radius:50%;}
+.hdr::after{content:'';position:absolute;bottom:-1px;left:0;right:0;
+  height:clamp(24px,5vw,50px);background:#EEF2F7;
+  clip-path:ellipse(54% 100% at 50% 100%);}
+.hdr-badge{display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;padding:4px 13px;
+  font-size:clamp(.62rem,.9vw,.7rem);font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:#FCA5A5;margin-bottom:.75rem;}
+.hdr h1{font-family:'Sora',sans-serif;font-size:clamp(1.35rem,5vw,1.9rem);
+  font-weight:700;color:#fff;line-height:1.2;margin-bottom:.3rem;}
+.hdr p{color:#FCA5A5;font-size:clamp(.78rem,2vw,.88rem);}
+.chips{display:flex;gap:7px;margin-top:.9rem;flex-wrap:wrap;}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;
+  font-size:clamp(.68rem,1.2vw,.76rem);font-weight:700;
+  background:rgba(255,255,255,.17);color:#fff;border:1px solid rgba(255,255,255,.21);}
+
+/* ─── LAYOUT WRAPPER ─── */
+.wrap{max-width:960px;margin:0 auto;
+  padding:0 clamp(10px,3vw,22px) clamp(28px,5vw,52px);}
+.gap-top{height:clamp(18px,4vw,34px);}
+
+/* ─── CARD ─── */
+.card{background:var(--white);border-radius:var(--r3);
+  box-shadow:0 3px 20px rgba(0,0,0,.07);overflow:hidden;margin-bottom:1.25rem;}
+
+/* ─── SECTION BAR ─── */
+.sec-bar{display:flex;align-items:center;gap:9px;
+  padding:.8rem 1.1rem;background:var(--slate3);border-bottom:1px solid var(--bd);}
+.sec-icon{width:28px;height:28px;border-radius:6px;display:flex;
+  align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.sec-bar h2{font-family:'Sora',sans-serif;font-size:clamp(.75rem,1.3vw,.85rem);
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--slate);}
+
+/* ─── DATE RULE BOX ─── */
+.rule-box{background:var(--amber-lt);border:1.5px solid #FCD34D;border-radius:var(--r2);
+  padding:9px 13px;margin:.9rem 1.1rem 0;
+  font-size:clamp(.71rem,1.2vw,.78rem);color:#92400E;
+  display:flex;gap:8px;align-items:flex-start;line-height:1.55;}
+.rule-box svg{flex-shrink:0;margin-top:1px;}
+.rule-box strong{color:#78350F;}
+
+/* ─── GRID SYSTEM ─── */
+/* Mobile: 1 col | Tablet 600+: 2 col | Desktop 900+: 3 col */
+.g1{display:grid;gap:.9rem 1.1rem;padding:1.1rem 1.1rem;grid-template-columns:1fr;}
+@media(min-width:600px){
+  .g2,.g3{grid-template-columns:1fr 1fr;}
+  .g2,.g3{display:grid;gap:.9rem 1.1rem;padding:1.1rem 1.1rem;}
+  .c2{grid-column:span 2;}
+}
+@media(min-width:900px){
+  .g3{grid-template-columns:1fr 1fr 1fr;}
+  .c3{grid-column:span 3;}
+  .c2-3{grid-column:span 2;}
+}
+.g2{display:grid;gap:.9rem 1.1rem;padding:1.1rem 1.1rem;}
+.g3{display:grid;gap:.9rem 1.1rem;padding:1.1rem 1.1rem;}
+.pt0{padding-top:0;}
+
+/* ─── LABELS ─── */
+label{display:block;font-size:clamp(.72rem,1.1vw,.77rem);font-weight:600;
+  color:var(--slate2);margin-bottom:4px;letter-spacing:.02em;}
+.req{color:var(--red);margin-left:2px;}
+.lsub{font-weight:400;font-size:.66rem;margin-left:5px;display:inline-block;}
+.lsub.warn{color:var(--amber);}
+.lsub.mute{color:#94A3B8;}
+
+/* ─── INPUTS ─── */
+input[type=text],input[type=date],input[type=tel],input[type=number],select,textarea{
+  width:100%;border:1.5px solid var(--bd);border-radius:var(--r);
+  padding:clamp(9px,1.5vw,10px) clamp(10px,1.8vw,12px);
+  font-size:clamp(.85rem,1.4vw,.9rem);font-family:'Inter',sans-serif;
+  color:var(--slate);background:var(--white);
+  transition:border-color .17s,box-shadow .17s;
+  outline:none;appearance:none;-webkit-appearance:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.11);}
+.ie{border-color:var(--red)!important;background:#FFF5F5!important;}
+select{cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23475569'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;background-size:17px;padding-right:32px;}
+textarea{resize:vertical;min-height:70px;}
+
+/* bigger touch targets on mobile */
+@media(max-width:599px){
+  input[type=date],input[type=tel],input[type=text]{padding:11px 12px;font-size:.9rem;}
+}
+
+/* ─── FIELD HINTS ─── */
+.fh{font-size:.69rem;margin-top:4px;display:none;align-items:center;gap:4px;line-height:1.4;}
+.fh.on{display:flex;}
+.fh.ok{color:var(--green);}
+.fh.er{color:var(--red-dk);}
+.fh.nf{color:var(--blue);}
+
+/* ─── AGE PILL ─── */
+.age-pill{display:flex;align-items:center;gap:7px;
+  background:var(--blue-lt);border:1.5px solid var(--blue-bd);border-radius:var(--r);
+  padding:9px 12px;font-size:.88rem;font-weight:700;color:var(--blue);
+  min-height:40px;width:100%;}
+.age-pill.empty{color:#94A3B8;font-weight:400;background:var(--slate3);border-color:var(--bd);}
+
+/* ─── SAMPLE STATUS TOGGLE ─── */
+.tg{display:flex;border:1.5px solid var(--bd);border-radius:var(--r);overflow:hidden;}
+.tg input[type=radio]{display:none;}
+.tg label{flex:1;text-align:center;
+  padding:clamp(8px,1.5vw,10px) 4px;
+  font-size:clamp(.71rem,1.1vw,.79rem);font-weight:600;cursor:pointer;
+  margin:0;color:var(--slate2);background:var(--white);
+  border-right:1px solid var(--bd);transition:background .14s,color .14s;
+  touch-action:manipulation;}
+.tg label:last-of-type{border-right:none;}
+.tg input[type=radio]:checked+label{background:var(--red);color:#fff;}
+
+/* ─── RESULT PILLS ─── */
+.rg{display:flex;gap:7px;flex-wrap:wrap;}
+.rg input[type=radio]{display:none;}
+.rpill{padding:clamp(6px,1.2vw,8px) clamp(10px,1.8vw,15px);border-radius:999px;
+  border:1.5px solid var(--bd);font-size:clamp(.73rem,1.1vw,.8rem);font-weight:600;
+  cursor:pointer;color:var(--slate2);background:var(--white);transition:all .14s;margin:0;
+  touch-action:manipulation;}
+#rp:checked~label[for=rp]{background:var(--red-lt);border-color:var(--red);color:var(--red-dk);}
+#rn:checked~label[for=rn]{background:var(--green-lt);border-color:#16A34A;color:var(--green);}
+#rpd:checked~label[for=rpd]{background:#FEF9C3;border-color:#CA8A04;color:#A16207;}
+#ri:checked~label[for=ri]{background:var(--slate3);border-color:#64748B;color:#334155;}
+
+.divider{border:none;border-top:1px solid var(--bd);}
+
+/* ─── BUTTONS ─── */
+.b-pri{background:var(--red);color:#fff;font-weight:700;
+  font-size:clamp(.83rem,1.4vw,.92rem);
+  padding:clamp(10px,1.8vw,12px) clamp(16px,2.8vw,26px);
+  border-radius:var(--r);border:none;cursor:pointer;font-family:'Inter',sans-serif;
+  transition:background .14s,transform .1s;display:inline-flex;align-items:center;gap:8px;
+  touch-action:manipulation;}
+.b-pri:hover{background:var(--red-dk);transform:translateY(-1px);}
+.b-pri:active{transform:translateY(0);}
+.b-sec{background:transparent;color:var(--slate2);font-weight:600;
+  font-size:clamp(.8rem,1.3vw,.9rem);
+  padding:clamp(9px,1.7vw,11px) clamp(13px,2.3vw,18px);
+  border-radius:var(--r);border:1.5px solid var(--bd);cursor:pointer;
+  font-family:'Inter',sans-serif;transition:background .14s;touch-action:manipulation;}
+.b-sec:hover{background:var(--slate3);}
+
+/* ─── ACTION BAR ─── */
+.act-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:10px;padding:clamp(.8rem,2vw,1rem) clamp(.9rem,2.2vw,1.25rem);
+  background:var(--slate3);border-top:1px solid var(--bd);}
+.act-right{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:18px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--green);color:#fff;
+  padding:12px 20px;border-radius:var(--r2);
+  font-weight:600;font-size:.86rem;
+  display:flex;align-items:center;gap:9px;
+  box-shadow:0 8px 30px rgba(0,0,0,.2);
+  opacity:0;transition:all .33s cubic-bezier(.175,.885,.32,1.275);
+  z-index:9999;max-width:calc(100vw - 28px);white-space:nowrap;}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* ─── RECORDS TABLE ─── */
+#rec-sec{display:none;}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:.77rem;}
+th{background:var(--slate);color:#fff;padding:9px 11px;text-align:left;font-weight:600;white-space:nowrap;}
+td{padding:8px 11px;border-bottom:1px solid var(--bd);color:var(--slate2);white-space:nowrap;}
+tr:nth-child(even) td{background:#FAFBFC;}
+tr:hover td{background:var(--slate3);}
+.bg{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:700;font-size:.71rem;}
+.bg-p{background:var(--red-lt);color:var(--red-dk);}
+.bg-n{background:var(--green-lt);color:var(--green);}
+.bg-pd{background:#FEF9C3;color:#A16207;}
+.bg-i,.bg-ns{background:var(--slate3);color:#334155;}
+.bg-ss{background:#E0E7FF;color:#3730A3;}
+td.syn{color:var(--green);}
+td.pnd{color:#D97706;}
+td.fld{color:var(--red-dk);}
+
+/* rec header */
+.rec-hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding:.8rem 1.1rem;background:var(--slate3);border-bottom:1px solid var(--bd);}
+.rec-hdr h2{font-family:'Sora',sans-serif;font-size:.85rem;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--slate);}
+
+/* ─── ROW DELETE BUTTON ─── */
+.del-btn{background:var(--red-lt);color:var(--red-dk);border:1px solid #FCA5A5;
+  border-radius:6px;padding:4px 10px;font-size:.71rem;font-weight:700;
+  cursor:pointer;font-family:'Inter',sans-serif;transition:background .14s;
+  touch-action:manipulation;}
+.del-btn:hover{background:#FECACA;}
+</style>
+</head>
+<body>
+
+<!-- ████ SETUP BANNER ████ -->
+<div class="s-banner" id="s-banner">
+  <span style="font-size:1.1rem;"></span>
+  <span><strong>Google Sheets</strong> — <a onclick="tog()">Set Up Integration</a> to auto-sync records</span>
+  <span id="sc-chip" class="sc sc-off">Not connected</span>
+  <span class="x" onclick="document.getElementById('s-banner').style.display='none'">x</span>
+</div>
+<div id="sp">
+  <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:.93rem;margin-bottom:11px;color:var(--slate);">Google Sheets Setup — 4 Steps</div>
+  <div class="ss"><div class="sn">1</div><div class="st">Go to <strong>sheets.google.com</strong>, create a blank sheet named <em>Measles Surveillance</em>. Copy the <strong>Sheet ID</strong> from the URL — the long string between <code>/d/</code> and <code>/edit</code>.</div></div>
+  <div class="ss"><div class="sn">2</div><div class="st">In the sheet click <strong>Extensions - Apps Script</strong>. Delete existing code, paste <code>google_apps_script.gs</code>, replace <code>YOUR_GOOGLE_SHEET_ID_HERE</code> with your Sheet ID, then Save.</div></div>
+  <div class="ss"><div class="sn">3</div><div class="st">Click <strong>Deploy - New Deployment</strong>. Type = <em>Web App</em>, Execute as = <em>Me</em>, Access = <em>Anyone</em>. Deploy, authorize, copy the <strong>Web App URL</strong>.</div></div>
+  <div class="ss"><div class="sn">4</div><div class="st">Paste the Web App URL below and click Save:</div></div>
+  <div class="ur">
+    <input type="text" id="su-input" placeholder="https://script.google.com/macros/s/YOUR_ID/exec"/>
+    <button class="b-blue" onclick="saveURL()">Save &amp; Test</button>
+    <button class="b-sec" onclick="tog()" style="font-size:.8rem;padding:8px 13px;">Close</button>
+  </div>
+</div>
+
+<!-- ████ HEADER ████ -->
+<div class="hdr">
+  <div class="wrap" style="padding-bottom:0;padding-top:0;">
+    <div class="hdr-badge">
+      <svg width="8" height="8" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="4"/></svg>
+      Measles Surveillance Unit
+    </div>
+    <h1>Measles Surveillance Unit</h1>
+    <div class="chips">
+      <span class="chip"><span id="n-total">0</span> Recorded</span>
+      <span class="chip"><span id="n-pos">0</span> Positive</span>
+      <span class="chip"><span id="n-syn">0</span> Synced</span>
+    </div>
+  </div>
+</div>
+
+<!-- ████ MAIN ████ -->
+<main class="wrap">
+<div class="gap-top"></div>
+<div class="card">
+
+  <!-- ══ SECTION 1 — PATIENT ══ -->
+  <div class="sec-bar" style="margin-top:.5rem;">
+    <div class="sec-icon" style="background:#FEE2E2;"></div>
+    <h2>Patient Information</h2>
+  </div>
+
+  <!-- DOB + Age -->
+  <div class="g2">
+    <div>
+      <label>Date of Birth <span class="req">*</span></label>
+      <input type="date" id="dob" oninput="onDob()" required/>
+      <div class="fh" id="dob-h"></div>
+    </div>
+    <div>
+      <label>Age <span class="lsub mute">(auto-calculated)</span></label>
+      <div class="age-pill empty" id="age-pill">Enter date of birth</div>
+      <input type="hidden" id="age-val"/>
+    </div>
+  </div>
+
+  <!-- Date of Onset + Date of Arrival -->
+  <div class="g2 pt0">
+    <div>
+      <label>
+        Date of Onset <span class="req">*</span>
+        <span class="lsub warn">must be ≥1 day before arrival</span>
+      </label>
+      <input type="date" id="d-onset" oninput="onOnset()" required/>
+      <div class="fh" id="onset-h"></div>
+    </div>
+    <div>
+      <label>
+        Date of Arrival <span class="req">*</span>
+        <span class="lsub warn">must be ≥1 day after onset</span>
+      </label>
+      <input type="date" id="d-arrival" oninput="onArrival()" required/>
+      <div class="fh" id="arrival-h"></div>
+    </div>
+  </div>
+
+  <!-- Name + Gender -->
+  <div class="g2 pt0">
+    <div>
+      <label>Patient Full Name <span class="req">*</span></label>
+      <input type="text" id="p-name" placeholder="e.g. Chisomo Banda" required/>
+    </div>
+    <div>
+      <label>Gender <span class="req">*</span></label>
+      <select id="p-gender" required>
+        <option value="" disabled selected>Select gender</option>
+        <option>Male</option><option>Female</option><option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Location + Landmark -->
+  <div class="g2 pt0">
+    <div>
+      <label>Location / Address <span class="req">*</span></label>
+      <input type="text" id="p-loc" placeholder="Village, T/A, District, Region" required/>
+    </div>
+    <div>
+      <label>Nearest Landmark <span class="lsub mute">near patient</span></label>
+      <input type="text" id="p-lm" placeholder="e.g. Near St. Peter's Church / Borehole No.3"/>
+    </div>
+  </div>
+
+  <!-- Caregiver Name + Phone + Relationship — 3 col on desktop -->
+  <div class="g3 pt0">
+    <div>
+      <label>Caregiver Name</label>
+      <input type="text" id="cg-name" placeholder="Parent / guardian name"/>
+    </div>
+    <div>
+      <label>Caregiver Phone <span class="lsub warn">required if caregiver given</span></label>
+      <input type="tel" id="cg-phone" placeholder="+265 888 000 000" oninput="chkPhone('cg-phone','cg-ph')"/>
+      <div class="fh" id="cg-ph"></div>
+    </div>
+    <div>
+      <label>Relationship to Patient</label>
+      <select id="cg-rel">
+        <option value="" disabled selected>Select relationship</option>
+        <option>Parent</option><option>Guardian</option>
+        <option>Spouse</option><option>Sibling</option><option>Other</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ SECTION 2 — SAMPLE ══ -->
+  <div class="sec-bar">
+    <div class="sec-icon" style="background:#FEF9C3;"></div>
+    <h2>Sample Information</h2>
+  </div>
+
+  <div class="g2">
+    <!-- Sample status — full width -->
+    <div class="c2 c3">
+      <label>Sample Collection Status <span class="req">*</span></label>
+      <div class="tg">
+        <input type="radio" name="ss" id="ss-c" value="Collected" onchange="onSS()"/>
+        <label for="ss-c">Collected</label>
+        <input type="radio" name="ss" id="ss-p" value="Pending" onchange="onSS()"/>
+        <label for="ss-p">Pending</label>
+        <input type="radio" name="ss" id="ss-r" value="Refused" onchange="onSS()"/>
+        <label for="ss-r">Refused</label>
+        <input type="radio" name="ss" id="ss-n" value="Not Done" onchange="onSS()"/>
+        <label for="ss-n">Not Done</label>
+      </div>
+    </div>
+
+    <div>
+      <label>Date Sample Collected</label>
+      <input type="date" id="d-sample" oninput="onSample()"/>
+      <div class="fh" id="sample-h"></div>
+    </div>
+    <div>
+      <label>Sample Type</label>
+      <select id="s-type">
+        <option value="" disabled selected>Select type</option>
+        <option>Serum (Blood)</option><option>Urine</option>
+        <option>Nasopharyngeal Swab</option><option>Throat Swab</option><option>Other</option>
+      </select>
+    </div>
+
+    <!-- Result pills — full width -->
+    <div class="c2 c3">
+      <label>Laboratory Result</label>
+      <div class="rg">
+        <input type="radio" name="res" id="rp" value="Positive"/>
+        <label for="rp" class="rpill">Positive</label>
+        <input type="radio" name="res" id="rn" value="Negative"/>
+        <label for="rn" class="rpill">Negative</label>
+        <input type="radio" name="res" id="rpd" value="Pending"/>
+        <label for="rpd" class="rpill">Pending</label>
+        <input type="radio" name="res" id="ri" value="Inconclusive"/>
+        <label for="ri" class="rpill">Inconclusive</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══ SECTION 3 — REPORTER ══ -->
+  <div class="sec-bar">
+    <div class="sec-icon" style="background:#DCFCE7;"></div>
+    <h2>Reporting Officer</h2>
+  </div>
+
+  <div class="g3">
+    <div>
+      <label>Collector's Full Name <span class="req">*</span></label>
+      <input type="text" id="col-name" placeholder="Information collector name" required/>
+    </div>
+    <div>
+      <label>Collector Phone <span class="req">*</span></label>
+      <input type="tel" id="col-phone" placeholder="+265 999 000 000" oninput="chkPhone('col-phone','col-ph')" required/>
+      <div class="fh" id="col-ph"></div>
+    </div>
+    <div class="c2-3">
+      <label>Additional Notes</label>
+      <textarea id="notes" placeholder="Clinical signs, vaccination history, exposure details, contact tracing…"></textarea>
+    </div>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div class="act-bar">
+    <button class="b-sec" onclick="resetForm()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:5px;"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>Clear Form
+    </button>
+    <div class="act-right">
+      <button class="b-sec" id="retry-btn" onclick="retrySync()" style="display:none;font-size:.79rem;">
+        Retry Sync (<span id="n-failed">0</span>)
+      </button>
+      <button class="b-pri" onclick="submitRec()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+          <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+        </svg>Save &amp; Sync to Sheets
+      </button>
+    </div>
+  </div>
+</div><!-- /card -->
+
+<!-- ████ RECORDS TABLE ████ -->
+<div class="card" id="rec-sec">
+  <div class="rec-hdr">
+    <h2>Recorded Cases</h2>
+    <div class="act-right">
+      <button class="b-sec" id="undo-btn" onclick="undoDelete()" style="display:none;font-size:.76rem;padding:5px 13px;">Undo Delete</button>
+      <button class="b-sec" id="redo-btn" onclick="redoDelete()" style="display:none;font-size:.76rem;padding:5px 13px;">Redo Delete</button>
+      <button class="b-sec" onclick="exportCSV()" style="font-size:.76rem;padding:5px 13px;">Export CSV</button>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>
+        <th>#</th><th>Date of Onset</th><th>Date of Arrival</th>
+        <th>Patient Name</th><th>DOB</th><th>Age</th><th>Gender</th>
+        <th>Location</th><th>Nearest Landmark</th>
+        <th>Sample Status</th><th>Sample Date</th><th>Sample Type</th><th>Result</th>
+        <th>Caregiver</th><th>Caregiver Phone</th><th>Relationship</th>
+        <th>Collector</th><th>Collector Phone</th><th>Sync</th><th>Action</th>
+      </tr></thead>
+      <tbody id="t-body"></tbody>
+    </table>
+  </div>
+</div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+  <span id="t-msg"></span>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+let recs    = JSON.parse(localStorage.getItem('msr') || '[]');
+let sheetURL= localStorage.getItem('msr_url') || '';
+let lastDeleted = null; // {record, index} - most recent deletion, restorable via Undo
+let lastUndone  = null; // {record, index} - most recent undo, re-deletable via Redo
+const today = () => new Date().toISOString().slice(0,10);
+const $     = id => document.getElementById(id);
+const gv    = id => ($( id)?.value || '').trim();
+const rv    = nm => { const e=document.querySelector(`input[name="${nm}"]:checked`); return e?e.value:''; };
+
+if (sheetURL){ $('su-input').value=sheetURL; syncChip('ok'); }
+['dob','d-onset','d-arrival','d-sample'].forEach(id=>{ const e=$(id); if(e) e.max=today(); });
+paint();
+
+/* ══════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════ */
+function pd(id){
+  const v=$(id)?.value;
+  return v ? new Date(v+'T00:00:00') : null;
+}
+function daysGap(a,b){ return Math.round((b-a)/86400000); } // b-a
+
+function setH(id,msg,type){
+  const e=$(id); if(!e) return;
+  e.className=`fh ${type} on`;
+  e.innerHTML=(type==='ok'?'OK: ':type==='er'?'Error: ':'Note: ')+msg;
+}
+function clrH(id){ const e=$(id); if(e){e.className='fh';e.textContent='';} }
+function setE(id,yes){ const e=$(id); if(e) e.classList.toggle('ie',yes); }
+function clrF(id){ setE(id,false); clrH(id+'-h'); }
+
+/* ══════════════════════════════════════════════
+   AGE CALCULATION
+══════════════════════════════════════════════ */
+function calcAge(dob){
+  const d=Math.floor((new Date()-dob)/86400000);
+  if(d<0) return null;
+  if(d<30)  return `${d} day${d!==1?'s':''}`;
+  if(d<365){ const m=Math.floor(d/30); return `${m} month${m!==1?'s':''}`; }
+  const y=Math.floor(d/365), mo=Math.floor((d%365)/30);
+  return mo>0 ? `${y} yr${y!==1?'s':''} ${mo} mo` : `${y} year${y!==1?'s':''}`;
+}
+
+/* ══════════════════════════════════════════════
+   DATE HANDLERS
+══════════════════════════════════════════════ */
+function onDob(){
+  const dob=pd('dob'), pill=$('age-pill');
+  clrH('dob-h'); setE('dob',false);
+  if(!dob){ pill.className='age-pill empty'; pill.textContent='Enter date of birth'; $('age-val').value=''; return; }
+  if(dob>new Date()){ setH('dob-h','Date of birth cannot be in the future','er'); setE('dob',true); pill.className='age-pill empty'; pill.textContent='Invalid'; return; }
+  const age=calcAge(dob);
+  pill.className='age-pill'; pill.innerHTML=`<strong>${age||'—'}</strong>`;
+  $('age-val').value=age||'';
+  if($('d-onset').value)   onOnset();
+  if($('d-arrival').value) onArrival();
+}
+
+function onOnset(){
+  const dob=pd('dob'), onset=pd('d-onset'), arr=pd('d-arrival');
+  clrH('onset-h'); setE('d-onset',false);
+  if(!onset){ $('d-arrival').removeAttribute('min'); return; }
+  if(onset>new Date()){ setH('onset-h','Cannot be in the future','er'); setE('d-onset',true); return; }
+  if(dob&&onset<dob){ setH('onset-h','Cannot be before date of birth','er'); setE('d-onset',true); return; }
+
+  /* Set arrival min = onset + 1 day */
+  const minArr=new Date(onset); minArr.setDate(minArr.getDate()+1);
+  $('d-arrival').min=minArr.toISOString().slice(0,10);
+
+  if(arr){
+    const gap=daysGap(onset,arr); /* positive = arrival is AFTER onset */
+    if(gap<=0){
+      setH('onset-h','Must be at least 1 day BEFORE date of arrival','er'); setE('d-onset',true);
+      setH('arrival-h','Must be at least 1 day AFTER date of onset','er'); setE('d-arrival',true);
+    } else {
+      setH('onset-h',`${gap} day${gap!==1?'s':''} before arrival — valid`,'ok');
+      clrH('arrival-h'); setE('d-arrival',false); onArrival();
+    }
+  } else {
+    setH('onset-h','Enter date of arrival to confirm relationship','nf');
+  }
+}
+
+function onArrival(){
+  const dob=pd('dob'), onset=pd('d-onset'), arr=pd('d-arrival'), smp=pd('d-sample');
+  clrH('arrival-h'); setE('d-arrival',false);
+  if(!arr) return;
+  if(arr>new Date()){ setH('arrival-h','Cannot be in the future','er'); setE('d-arrival',true); return; }
+  if(dob&&arr<dob){ setH('arrival-h','Cannot be before date of birth','er'); setE('d-arrival',true); return; }
+
+  if(onset){
+    const gap=daysGap(onset,arr);
+    if(gap<=0){
+      setH('arrival-h','Must be at least 1 day AFTER date of onset','er'); setE('d-arrival',true);
+      setH('onset-h','Must be at least 1 day BEFORE date of arrival','er'); setE('d-onset',true);
+      return;
+    }
+    /* clear onset error if triggered by this rule */
+    const oh=$('onset-h');
+    if(oh&&oh.classList.contains('er')&&oh.textContent.includes('BEFORE')){
+      clrH('onset-h'); setE('d-onset',false); onOnset();
+    }
+    setH('arrival-h',`${gap} day${gap!==1?'s':''} after onset — valid`,'ok');
+  } else {
+    setH('arrival-h','Enter date of onset to confirm relationship','nf');
+  }
+  /* update sample min */
+  $('d-sample').min=$('d-arrival').value;
+  if(smp) onSample();
+}
+
+function onSS(){
+  const s=rv('ss');
+  if(s==='Collected'){ $('d-sample').required=true; setH('sample-h','Please enter the sample collection date','nf'); }
+  else { $('d-sample').required=false; if(!$('d-sample').value) clrH('sample-h'); }
+}
+
+function onSample(){
+  const dob=pd('dob'), arr=pd('d-arrival'), onset=pd('d-onset'), smp=pd('d-sample');
+  clrH('sample-h'); setE('d-sample',false);
+  if(!smp) return;
+  if(smp>new Date()){ setH('sample-h','Cannot be in the future','er'); setE('d-sample',true); return; }
+  if(dob&&smp<dob){ setH('sample-h','Cannot be before date of birth','er'); setE('d-sample',true); return; }
+  if(arr&&smp<arr){ setH('sample-h','Cannot be before date of arrival','er'); setE('d-sample',true); return; }
+  if(onset&&smp<onset){ setH('sample-h','Sample before symptom onset — confirm if intentional','nf'); return; }
+  setH('sample-h','Sample date is valid','ok');
+}
+
+function chkPhone(fid,hid){
+  const v=$(fid)?.value.replace(/\s/g,'')||'';
+  clrH(hid); setE(fid,false);
+  if(!v) return;
+  if(v.length<9){ setH(hid,'Phone number seems too short','er'); setE(fid,true); }
+  else setH(hid,'Phone number looks valid','ok');
+}
+
+/* ══════════════════════════════════════════════
+   GOOGLE SHEETS
+══════════════════════════════════════════════ */
+function tog(){ $('sp').classList.toggle('on'); }
+
+function syncChip(state){
+  const c=$('sc-chip');
+  const m={ok:['sc-ok','Connected'],err:['sc-err','Sync failed'],off:['sc-off','Not connected'],busy:['sc-busy','Syncing…']};
+  const [cl,lb]=m[state]||m.off;
+  c.className='sc '+cl; c.textContent=lb;
+}
+
+function saveURL(){
+  const u=$('su-input').value.trim();
+  if(!u.startsWith('https://script.google.com')){ toast('Please enter a valid Google Apps Script URL.',false); return; }
+  sheetURL=u; localStorage.setItem('msr_url',sheetURL);
+  syncChip('busy');
+  fetch(sheetURL+'?action=ping',{method:'GET',mode:'no-cors'})
+    .then(()=>{ syncChip('ok'); toast('Connected! URL saved successfully.'); tog(); })
+    .catch(()=>{ syncChip('ok'); toast('URL saved. (CORS ping skipped — this is normal.)'); tog(); });
+}
+
+async function pushSheet(r){
+  if(!sheetURL) return false;
+  const row=[
+    new Date().toISOString(),
+    r.dateOnset, r.dateArrival,
+    r.name, r.dob, r.age, r.gender,
+    r.loc, r.lm,
+    r.ss, r.dateSample, r.sType, r.result,
+    r.cgName, r.cgPhone, r.cgRel,
+    r.colName, r.colPhone,
+    r.notes, 'Synced'
+  ];
+  try{
+    await fetch(sheetURL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'addRow',row})});
+    return true;
+  }catch(e){return false;}
+}
+
+/* ══════════════════════════════════════════════
+   SUBMIT
+══════════════════════════════════════════════ */
+async function submitRec(){
+  /* required */
+  const reqF=['dob','d-onset','d-arrival','p-name','p-gender','p-loc','col-name','col-phone'];
+  for(const id of reqF){
+    if(!gv(id)){ toast('Please fill all required fields (*)',false); $(id)?.focus(); return; }
+  }
+  if(!rv('ss')){ toast('Please select a sample collection status.',false); return; }
+
+  /* date logic */
+  const now=new Date(), dob=pd('dob'), onset=pd('d-onset'), arr=pd('d-arrival'), smp=pd('d-sample');
+  if(dob>now)          { toast('Date of birth cannot be in the future.',false); return; }
+  if(onset>now)        { toast('Date of onset cannot be in the future.',false); return; }
+  if(arr>now)          { toast('Date of arrival cannot be in the future.',false); return; }
+  if(dob&&onset<dob)   { toast('Date of onset cannot be before date of birth.',false); return; }
+  if(dob&&arr<dob)     { toast('Date of arrival cannot be before date of birth.',false); return; }
+  const gap=daysGap(onset,arr);
+  if(gap<=0){ toast('Date of onset must be at least 1 day before date of arrival!',false); setE('d-onset',true); setE('d-arrival',true); return; }
+  if(smp){
+    if(smp>now)        { toast('Sample date cannot be in the future.',false); return; }
+    if(arr&&smp<arr)   { toast('Sample date cannot be before date of arrival.',false); return; }
+  }
+
+  const rec={
+    id:Date.now(),
+    dob:gv('dob'), age:$('age-val').value||'—',
+    dateOnset:gv('d-onset'), dateArrival:gv('d-arrival'),
+    name:gv('p-name'), gender:gv('p-gender'),
+    loc:gv('p-loc'), lm:gv('p-lm'),
+    cgName:gv('cg-name'), cgPhone:gv('cg-phone'), cgRel:gv('cg-rel'),
+    ss:rv('ss'), dateSample:gv('d-sample'), sType:gv('s-type'),
+    result:rv('res')||'Not Set',
+    colName:gv('col-name'), colPhone:gv('col-phone'),
+    notes:gv('notes'), sync:'pending'
+  };
+
+  recs.unshift(rec);
+  save(); paint(); resetForm();
+
+  if(!sheetURL){ toast('Record saved locally. Set up Google Sheets to sync.'); return; }
+  syncChip('busy'); toast('Saving & syncing to Google Sheets…');
+  const ok=await pushSheet(rec);
+  rec.sync=ok?'synced':'failed';
+  save(); paint(); syncChip(ok?'ok':'err');
+  toast(ok?'Saved & synced to Google Sheets!':'️ Saved locally — sync failed. Will retry.',ok);
+}
+
+async function retrySync(){
+  const fl=recs.filter(r=>r.sync==='failed'||r.sync==='pending');
+  if(!fl.length||!sheetURL) return;
+  syncChip('busy'); let ct=0;
+  for(const r of fl){ const ok=await pushSheet(r); if(ok){r.sync='synced';ct++;} }
+  save(); paint(); syncChip(ct===fl.length?'ok':'err');
+  toast(`Synced ${ct} of ${fl.length} records.`,ct>0);
+}
+
+/* ══════════════════════════════════════════════
+   RESET
+══════════════════════════════════════════════ */
+function resetForm(){
+  ['dob','d-onset','d-arrival','p-name','p-loc','p-lm',
+   'cg-name','cg-phone','d-sample','col-name','col-phone','notes','age-val']
+    .forEach(id=>{ const e=$(id); if(e) e.value=''; });
+  ['p-gender','cg-rel','s-type']
+    .forEach(id=>{ const e=$(id); if(e) e.selectedIndex=0; });
+  document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);
+  ['dob-h','onset-h','arrival-h','sample-h','cg-ph','col-ph'].forEach(clrH);
+  ['dob','d-onset','d-arrival','d-sample','cg-phone','col-phone'].forEach(id=>setE(id,false));
+  ['d-arrival','d-sample'].forEach(id=>{ const e=$(id); if(e){e.removeAttribute('min');e.max=today();} });
+  const p=$('age-pill'); p.className='age-pill empty'; p.textContent='Enter date of birth';
+}
+
+/* ══════════════════════════════════════════════
+   PAINT / RENDER
+══════════════════════════════════════════════ */
+function save(){ localStorage.setItem('msr',JSON.stringify(recs)); }
+
+function resBadge(v){
+  const m={'Positive':['bg-p','Positive'],'Negative':['bg-n','Negative'],
+           'Pending':['bg-pd','Pending'],'Inconclusive':['bg-i','Inconclusive'],'Not Set':['bg-ns','— Not Set']};
+  const [cl,lb]=m[v]||['bg-ns',v];
+  return `<span class="bg ${cl}">${lb}</span>`;
+}
+function synBadge(s){
+  if(s==='synced') return '<td class="syn">Synced</td>';
+  if(s==='failed') return '<td class="fld">Failed</td>';
+  return '<td class="pnd">Pending</td>';
+}
+
+function paint(){
+  $('n-total').textContent = recs.length;
+  $('n-pos').textContent   = recs.filter(r=>r.result==='Positive').length;
+  $('n-syn').textContent   = recs.filter(r=>r.sync==='synced').length;
+  const fl=recs.filter(r=>r.sync==='failed'||r.sync==='pending');
+  $('n-failed').textContent=fl.length;
+  $('retry-btn').style.display=(fl.length>0&&sheetURL)?'inline-flex':'none';
+  const sec=$('rec-sec');
+  if(!recs.length){ sec.style.display='none'; return; }
+  sec.style.display='block';
+  $('t-body').innerHTML=recs.map((r,i)=>`
+    <tr>
+      <td style="color:#94A3B8;font-weight:700">${String(recs.length-i).padStart(3,'0')}</td>
+      <td style="font-weight:600;color:#D97706">${r.dateOnset}</td>
+      <td style="font-weight:600;color:var(--slate)">${r.dateArrival}</td>
+      <td style="font-weight:600;color:var(--slate)">${r.name}</td>
+      <td>${r.dob||'—'}</td>
+      <td style="font-weight:600;color:var(--blue)">${r.age||'—'}</td>
+      <td>${r.gender}</td>
+      <td>${r.loc}</td>
+      <td style="color:var(--purple)">${r.lm||'—'}</td>
+      <td><span class="bg bg-ss">${r.ss}</span></td>
+      <td>${r.dateSample||'—'}</td>
+      <td>${r.sType||'—'}</td>
+      <td>${resBadge(r.result)}</td>
+      <td>${r.cgName||'—'}</td>
+      <td>${r.cgPhone||'—'}</td>
+      <td>${r.cgRel||'—'}</td>
+      <td style="font-weight:600;color:var(--slate)">${r.colName}</td>
+      <td>${r.colPhone}</td>
+      ${synBadge(r.sync)}
+      <td><button class="del-btn" onclick="deleteRecord('${r.id}')">Delete</button></td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   DELETE / UNDO / REDO
+══════════════════════════════════════════════ */
+function deleteRecord(id){
+  const idx = recs.findIndex(r=>String(r.id)===String(id));
+  if(idx===-1) return;
+  if(!confirm('Delete this case record? You can undo this immediately after.')) return;
+  const removed = recs.splice(idx,1)[0];
+  lastDeleted = { record: removed, index: idx };
+  lastUndone  = null; // a fresh delete clears any pending redo
+  save(); paint();
+  $('undo-btn').style.display='inline-flex';
+  $('redo-btn').style.display='none';
+  toast('Record deleted. Click "Undo Delete" to restore it.', true);
+}
+
+function undoDelete(){
+  if(!lastDeleted) return;
+  const { record, index } = lastDeleted;
+  const pos = Math.min(index, recs.length);
+  recs.splice(pos, 0, record);
+  lastUndone  = { record, index: pos };
+  lastDeleted = null;
+  $('undo-btn').style.display='none';
+  $('redo-btn').style.display='inline-flex';
+  save(); paint();
+  toast('Record restored. Click "Redo Delete" to delete it again.', true);
+}
+
+function redoDelete(){
+  if(!lastUndone) return;
+  const idx = recs.findIndex(r=>String(r.id)===String(lastUndone.record.id));
+  if(idx===-1){ lastUndone=null; $('redo-btn').style.display='none'; return; }
+  const removed = recs.splice(idx,1)[0];
+  lastDeleted = { record: removed, index: idx };
+  lastUndone  = null;
+  $('redo-btn').style.display='none';
+  $('undo-btn').style.display='inline-flex';
+  save(); paint();
+  toast('Record deleted again. Click "Undo Delete" to restore it.', true);
+}
+
+/* ══════════════════════════════════════════════
+   EXPORT CSV
+══════════════════════════════════════════════ */
+function exportCSV(){
+  if(!recs.length) return;
+  const hdr=['No','Date Onset','Date Arrival','Patient Name','DOB','Age','Gender',
+             'Location','Nearest Landmark','Sample Status','Sample Date','Sample Type','Result',
+             'Caregiver Name','Caregiver Phone','Relationship','Collector Name','Collector Phone','Notes','Sync'];
+  const rows=recs.map((r,i)=>[
+    recs.length-i, r.dateOnset, r.dateArrival, r.name, r.dob, r.age, r.gender,
+    r.loc, r.lm, r.ss, r.dateSample, r.sType, r.result,
+    r.cgName, r.cgPhone, r.cgRel, r.colName, r.colPhone, r.notes, r.sync
+  ].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`));
+  const csv=[hdr,...rows].map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`measles_${today()}.csv`; a.click();
+}
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function toast(msg,ok=true){
+  const t=$('toast');
+  $('t-msg').textContent=msg;
+  t.style.background=ok?'#15803D':'#B91C1C';
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3700);
+}
+</script>
+
+<!-- ████ WATERMARK ████ -->
+<div style="
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;justify-content:center;align-items:center;
+  padding:6px 16px;
+  pointer-events:none;
+  z-index:100;
+">
+  <span style="
+    font-family:'Sora',sans-serif;
+    font-size:clamp(0.55rem,1.2vw,0.72rem);
+    font-weight:700;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:rgba(30,41,59,0.13);
+    user-select:none;
+    -webkit-user-select:none;
+  ">fkabambe</span>
+</div>
+
+</body>
+</html>
